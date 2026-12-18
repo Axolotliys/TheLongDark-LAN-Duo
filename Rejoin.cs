@@ -113,7 +113,8 @@ internal static class Rejoin
         try {
             var desc=hostInfo.GetValue(null);
             string id=desc==null?null:(string)worldId.GetValue(desc);
-            valid=host==Address() && oldPort==Port() && Same(world,id,character,SlotOf(id),exists(character));
+            valid=Environment.TickCount64<expires && host==Address() && oldPort==Port() &&
+                Same(world,id,character,SlotOf(id),exists(character));
         } catch { valid=false; }
         Clear();
         interruptedWorld=null;
@@ -133,7 +134,8 @@ internal static class Rejoin
                 }
                 return;
             }
-            if(now>=expires || Link.Active() || host!=Address() || oldPort!=Port() || (bool)connecting.GetValue(null)) { Clear(); return; }
+            if(now>=expires || host!=Address() || oldPort!=Port()) { Clear(); return; }
+            if(Link.Active() || (bool)connecting.GetValue(null)) { Clear(); return; }
             if(inWorld() || quitting() || !GameManager.IsMainMenuActive() || loading() || busy() || dialog() || !Application.isFocused) {
                 if(due!=0 && !GameManager.IsMainMenuActive()) Clear();
                 due=0; return;

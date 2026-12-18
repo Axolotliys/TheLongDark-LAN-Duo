@@ -45,9 +45,9 @@ function Set-LoaderName {
     Confirm-FileHash $proxy $proxyHash
 }
 $duo = Join-Path $PSScriptRoot 'LanDuo.dll'
-$duoHash = 'FFFFBA64FF03955D05634474FFA916D64FAA4B38EEFA60EF9546AAE14E14FE33'
+$duoHash = '777FB78ED153BE2045064EBDE439708B74A34E724760FD00F621988F2CD68153'
 Confirm-FileHash $duo $duoHash
-$previous = @('E2AEB444816E188EDE03028B1F98D27E5A3692F35834D298AE3EEA52B9D8E8BA',
+$previous = @('FFFFBA64FF03955D05634474FFA916D64FAA4B38EEFA60EF9546AAE14E14FE33','54B1C394CB61829FBC672C7A523AA8A4D885C9D8FA67F87B35A6314886D5C18D', 'E2AEB444816E188EDE03028B1F98D27E5A3692F35834D298AE3EEA52B9D8E8BA',
               '2445A4979C75AFAB90B5E344FF89617CE40B603617856C97F702FD8B5C28B893',
               'C3F2CC34C9F2B4688ABF20C8CC4A4E4F802191C3837D96AD23FD9E7666788A65',
               '7412955FF98EC5FE1AEC591CA8CCD081A160603B3476F1F2C44AF88823AC836E',
@@ -79,7 +79,7 @@ if ($RepairOnly) {
     if (($previous + $duoHash) -notcontains (Get-DuoDigest $target)) { throw "Unknown LAN Duo version: $target" }
     Set-LoaderName
     Update-Duo $target
-    Write-Host 'OK: LAN Duo 1.7.0 and winhttp.dll verified. Start the game using your usual multiplayer shortcut or Steam.'
+    Write-Host 'OK: LAN Duo 1.7.2-preview and winhttp.dll verified. Start the game using your usual multiplayer shortcut or Steam.'
     return
 }
 $scratch = Join-Path ([IO.Path]::GetTempPath()) ('LanDuo-' + [Guid]::NewGuid().ToString('N'))
@@ -146,7 +146,7 @@ try {
     }
     Set-LoaderName
     if ($upgrade) { Update-Duo $upgrade }
-    Write-Host "LAN Duo 1.7.0 + 13bit 1.1.2 installed and verified. New files: $($added.Count)"
+    Write-Host "LAN Duo 1.7.2-preview + 13bit 1.1.2 installed and verified. New files: $($added.Count)"
 } catch {
     $added.Reverse()
     foreach ($file in $added) { Remove-Item -LiteralPath $file -ErrorAction Continue }

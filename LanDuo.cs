@@ -7,7 +7,7 @@ using System.Reflection;
 using HarmonyLib;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(LanDuo.Mod), "LAN Duo", "1.7.0", "LAN Duo")]
+[assembly: MelonInfo(typeof(LanDuo.Mod), "LAN Duo", "1.7.2-preview", "LAN Duo")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: MelonGame("Hinterland", "tld")]
 
@@ -210,7 +210,7 @@ internal static class Lan
     {
         var address = (MelonPreferences_Entry<string>)hostAddress.GetValue(null);
         if (IsLocalAddress(address.Value)) return true;
-        showMessage("LAN Duo • Проверьте IPv4 хоста. Для Radmin VPN или Tailscale включите ту же сеть, что у хоста.");
+        showMessage("LAN Duo • Укажите локальный IPv4 хоста или его адрес в вашей общей сети Radmin VPN или Tailscale.");
         return false;
     }
 
