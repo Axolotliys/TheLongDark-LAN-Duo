@@ -1,5 +1,1 @@
-LAN Duo 1.7.2-preview
-- Removed direct public IPv4 hosting and joining. LAN, Radmin VPN and Tailscale are supported.
-- Automatic rejoin checks the attempt deadline, original endpoint, world and character before opening a save.
-- Install.cmd and Fix.cmd use process-scoped PowerShell policy for the installer.
-- Both players should install this preview. Select Survival > Multiplayer > Host. The guest enters the host LAN or VPN IPv4 with UDP port 27850.
+1.8.1-preview - Share special recipe unlocks, display RTT to host, disable markers, scale knockdown rescue with bandages.

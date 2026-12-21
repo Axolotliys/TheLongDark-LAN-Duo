@@ -7,7 +7,7 @@ if not exist "tld.exe" (
   echo Steam - The Long Dark - Управление - Просмотреть локальные файлы.
   goto finish
 )
-echo === The Long Dark / LAN Duo 1.7.0 ===
+echo === The Long Dark / LAN Duo 1.8.1-preview ===
 if exist "tld_Data\StreamingAssets\version.txt" type "tld_Data\StreamingAssets\version.txt"
 echo.
 findstr /b /l /c:"2.61 191146" "tld_Data\StreamingAssets\version.txt" >nul 2>&1
@@ -43,7 +43,7 @@ if errorlevel 1 (
   echo [!] В журнале нет подтверждения запуска LAN Duo.
 ) else (
   echo [OK] LAN Duo загрузился.
-  findstr /i /l /c:"LAN Duo v1.7.0" "MelonLoader\Latest.log" >nul || echo [!] В журнале нет LAN Duo v1.7.0. Сверьте версии на обоих ПК.
+  findstr /i /l /c:"LAN Duo v1.8.1-preview" "MelonLoader\Latest.log" >nul || echo [!] В журнале нет LAN Duo v1.8.1-preview. Сверьте версии на обоих ПК.
 )
 findstr /i /l /c:"cannot build the multiplayer screen" "MelonLoader\Latest.log" >nul
 if not errorlevel 1 echo [!] Ошибка построения меню. Нужен фрагмент Latest.log с текстом cannot build the multiplayer screen.

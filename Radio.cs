@@ -236,8 +236,8 @@ internal static class Radio
             Note(muted?"Голос напарника выключен":"Голос напарника включён");
         }
         if(!options) return;
-        if(Input.GetKeyDown(KeyCode.UpArrow)) selection=(selection+7)%8;
-        if(Input.GetKeyDown(KeyCode.DownArrow)) selection=(selection+1)%8;
+        if(Input.GetKeyDown(KeyCode.UpArrow)) selection=(selection+6)%7;
+        if(Input.GetKeyDown(KeyCode.DownArrow)) selection=(selection+1)%7;
         int d=Input.GetKeyDown(KeyCode.LeftArrow)?-1:Input.GetKeyDown(KeyCode.RightArrow)?1:0;
         if(d==0) return;
         switch(selection) {
@@ -247,8 +247,7 @@ internal static class Radio
             case 3: muted=!muted; break;
             case 4: stereo=!stereo; break;
             case 5: hud=!hud; break;
-            case 6: marks=!marks; markerUntil=0; break;
-            case 7: QuickPickup.Prefetch=!QuickPickup.Prefetch; break;
+            case 6: QuickPickup.Prefetch=!QuickPickup.Prefetch; break;
         }
         Changed();
     }
@@ -270,7 +269,7 @@ internal static class Radio
             if(peer<0) return;
             if(!compatible && now>=helloAt) { helloAt=now+2; Hello(false); }
             bool control=Application.isFocused && !chat() && !dialog() && !uConsole.IsOn();
-            if(control) { Keys(); MarkKeys(); }
+            if(control) Keys();
             else { secondAt=0; armed=capturing=false; }
             bool audible=Audible(online,compatible,same,range);
             bool allowed=control && !options && !guiFailed && key!=KeyCode.None && !Input.GetKey(KeyCode.Tab);
@@ -317,9 +316,9 @@ internal static class Radio
     {
         Box(x,y,430,417,Bg);
         Box(x,y,430,3,Ice);
-        Label(x+16,y+12,395,"LAN DUO   1.7.0     /     F9 — ждать",strong,Ice);
-        string[] labels={"Клавиша микрофона","Режим микрофона","Громкость напарника","Заглушить напарника","Стереопозиция","Панель напарника","Метки колёсиком","Быстрое поднятие"};
-        string[] values={capturing?"Нажмите кнопку":KeyName(),toggle?"Вкл. / выкл.":"Удержание",volume+"%",Toggle(muted),Toggle(stereo),Toggle(hud),Toggle(marks),Toggle(QuickPickup.Prefetch)};
+        Label(x+16,y+12,395,"LAN DUO   "+Mod.BuildVersion+"     /     F9 — ждать",strong,Ice);
+        string[] labels={"Клавиша микрофона","Режим микрофона","Громкость напарника","Заглушить напарника","Стереопозиция","Панель напарника","Быстрое поднятие"};
+        string[] values={capturing?"Нажмите кнопку":KeyName(),toggle?"Вкл. / выкл.":"Удержание",volume+"%",Toggle(muted),Toggle(stereo),Toggle(hud),Toggle(QuickPickup.Prefetch)};
         for(int i=0;i<labels.Length;i++) {
             float row=y+49+i*30;
             if(i==selection) Box(x+9,row-1,412,28,new Color(.18f,.33f,.38f,.9f));
@@ -396,7 +395,6 @@ internal static class Radio
                 Box(left,Screen.height*.76f,450,34,Bg);
                 Label(left,Screen.height*.76f+4,450,toast,center,Warm);
             }
-            if(!options) Beacon();
         } catch(Exception e) { guiFailed=true; audio?.Reset(); MelonLogger.Warning("Duo HUD: "+e); }
         finally { GUI.color=old; }
     }

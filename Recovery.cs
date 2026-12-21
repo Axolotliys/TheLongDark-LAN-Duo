@@ -307,6 +307,7 @@ internal static class Recovery
         long now=Environment.TickCount64;
         if(op==Pulse) online=(digest&unchecked((int)0xffff0000))==Revision?now:0;
         if(from!=room || (string)area.GetValue(instance)!=scene) {
+            if(op!=Pulse) return; // Only a heartbeat can report that the peer changed areas.
             remoteIdle=manual=autoPending=false; drift.Reset(); waitUntil=checkSince=lastRemote=seen=0; ticket=partnerInfo=0; return;
         }
         bool returned=seen==0 || now-seen>4000;

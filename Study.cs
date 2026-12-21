@@ -77,7 +77,7 @@ internal static class Study
     }
     static void ReadButton(Panel_Inventory_Examine __0,string __1,ref bool __result)
     {
-        if(__result || replay || __1!="read" || !Link.Active()) return;
+        if(__result || replay || __1!="read" || !Link.Active() || Link.Group()) return;
         __result=true;
         try {
             if(JointWork.Busy) return;

@@ -195,7 +195,7 @@ internal static class SharedRest
             $"Напарник хочет спать {n} ч. Можно спать, ждать вместе или читать. Пройдёт меньший срок.");
     }
     static bool Press(ref bool __result) {
-        if(!Link.Active() || (bool)ourCall.GetValue(null)) return true;
+        if(!Link.Active() || Link.Group() || (bool)ourCall.GetValue(null)) return true;
         __result=false;
         try { if(!shared()) sleepButton(); } catch(Exception e) { Warn(e); }
         return false;
@@ -203,13 +203,13 @@ internal static class SharedRest
     // Covers other mods that call BeginSleeping directly. Forced story
     // sleep and a session without a second player retain game behaviour.
     static bool Guard(Rest __0) {
-        if(!Link.Active() || Link.Others()==0 || sleeping() || __0==null || !__0.IsSleeping() || __0.IsForcedSleep()) return true;
+        if(!Link.Active() || Link.Group() || Link.Others()==0 || sleeping() || __0==null || !__0.IsSleeping() || __0.IsForcedSleep()) return true;
         __0.EndSleeping(true);
         return false;
     }
     static bool CanVote() {
         if(JointWork.Busy) return false;
-        if(!Link.Active() || Link.Others()==0) return true;
+        if(!Link.Active() || Link.Group() || Link.Others()==0) return true;
         if(shared()) return false;
         if(Confirmed()) { paired=true; return true; }
         Link.Announce("Wait for a connection and check LAN Duo on both PCs",
@@ -217,6 +217,7 @@ internal static class SharedRest
         return false;
     }
     static bool RequireBoth(List<int> __0) {
+        if(__0.Count>2) return !paired;
         if(__0.Count<2) return !paired && Link.Others()==0;
         return __0.Count==2 && Confirmed() && __0[1]==partner;
     }
@@ -224,6 +225,7 @@ internal static class SharedRest
     // Keep the actual action in the snapshot. 13bit's unmodified Vote
     // rejects a sleep + wait pair before the players can see each other.
     static bool AllowMixed(object __instance,int __0,object __1,int __2) {
+        if(Link.Group()) return true;
         if(__2<1 || __2>24 || (!sleep.Equals(__1) && !wait.Equals(__1))) return true;
         var items=(IDictionary)rows.GetValue(__instance);
         bool mixed=false;
@@ -284,6 +286,7 @@ internal static class SharedRest
         foreach(var i in instructions) yield return i;
     }
     static bool Start(object __0) {
+        if(Link.Group() && !paired && !shared()) return true;
         if(!paired && Link.Others()==0) return true;
         if(shared()) return false;
         object packet=__0,mine=vote.GetValue(null);

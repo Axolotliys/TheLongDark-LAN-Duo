@@ -17,7 +17,7 @@ internal static class Link
 {
     internal const byte Impact = 210, Trade = 211, Voice = 212, Marker = 213, Hello = 214, Reading = 215;
     internal const byte RestHello = 216;
-    internal const byte Refresh = 217, Trail=218, Work=219, Basket=220, Tracks=221;
+    internal const byte Refresh = 217, Trail=218, Work=219, Basket=220, Tracks=221, Party=222;
     internal static Func<bool> Active, Host, Unreachable, Ready;
     internal static Func<int> Others;
     internal static Func<int,bool> SameScene;
@@ -30,7 +30,7 @@ internal static class Link
     {
         var net = mod.Network("CoopNetwork");
         tag = mod.Network("MessageType");
-        for(int n=Impact;n<=Tracks;n++) if(Enum.IsDefined(tag,(byte)n)) throw new InvalidOperationException();
+        for(int n=Impact;n<=Party;n++) if(Enum.IsDefined(tag,(byte)n)) throw new InvalidOperationException();
         fast=net.Method("SendUnreliable");
         voiceTag=Enum.ToObject(tag,Voice);
         toHost = net.Method("SendToHost");
@@ -47,6 +47,7 @@ internal static class Link
         Installed = true;
     }
     internal static bool Connected() => Installed && Active() && Others()==1 && !Unreachable() && Ready();
+    internal static bool Group() => Installed && Active() && Others()>1;
     internal static void Audio(Action<NetDataWriter> write) => fast.Invoke(null,new object[]{voiceTag,write,-1});
     internal static void Send(int peer, byte type, Action<NetDataWriter> write)
     {
@@ -57,8 +58,10 @@ internal static class Link
     static bool Receive(int __0, object __1, NetDataReader __2)
     {
         byte type = Convert.ToByte(__1);
-        if (type<Impact || type>Tracks) return true;
+        if (type<Impact || type>Party) return true;
         try {
+            if(type==Marker) return false;
+            if(type==Party) { GroupExtras.Receive(__0,__2); return false; }
             if (!Connected() || (__0 > 0) != Host() || __0 < 0 || __2.AvailableBytes > (type==Basket?60000:2048)) return false;
             if(type==Basket) { if(Exchange.Enabled) Exchange.Parcel(__0,__2); return false; }
             if(type==Work) { if(JointWork.Enabled) JointWork.Receive(__0,__2); return false; }

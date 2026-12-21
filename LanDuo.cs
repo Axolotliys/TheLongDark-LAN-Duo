@@ -7,7 +7,7 @@ using System.Reflection;
 using HarmonyLib;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(LanDuo.Mod), "LAN Duo", "1.7.2-preview", "LAN Duo")]
+[assembly: MelonInfo(typeof(LanDuo.Mod), "LAN Duo", LanDuo.Mod.BuildVersion, "LAN Duo")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: MelonGame("Hinterland", "tld")]
 
@@ -15,6 +15,7 @@ namespace LanDuo;
 
 public sealed class Mod : MelonMod
 {
+    internal const string BuildVersion = "1.8.1-preview";
     private Refresh refresh;
 
     public override void OnLateInitializeMelon()
@@ -32,7 +33,7 @@ public sealed class Mod : MelonMod
             var ready = new Refresh(multiplayer);
             Lan.Install(multiplayer);
             refresh = ready;
-            LoggerInstance.Msg("LAN Duo active | 2 players | IPv4 LAN, Radmin VPN, Tailscale | UPnP off");
+            LoggerInstance.Msg("LAN Duo active | up to 4 players | some add-on features require exactly 2 | IPv4 LAN, Radmin VPN, Tailscale | UPnP off");
             try { Link.Install(multiplayer); }
             catch (Exception e) { LoggerInstance.Error("Duo network extension unavailable: " + e); }
             try { Wildlife.Install(multiplayer); LoggerInstance.Msg("Duo wildlife active"); }
@@ -58,6 +59,8 @@ public sealed class Mod : MelonMod
             catch(Exception e) { LoggerInstance.Error("Duo reconnect unavailable: "+e); }
             try { JointWork.Install(multiplayer); JointWork.Buttons(); LoggerInstance.Msg("Duo work active | F9"); }
             catch(Exception e) { LoggerInstance.Error("Duo work unavailable: "+e); }
+            try { GroupExtras.Install(multiplayer); }
+            catch(Exception e) { LoggerInstance.Warning("Duo group extras unavailable: "+e); }
         }
         catch (Exception error)
         {
@@ -67,6 +70,7 @@ public sealed class Mod : MelonMod
 
     public override void OnUpdate()
     {
+        GroupExtras.Tick();
         if (Rejoin.Enabled) Rejoin.Tick();
         if (JointWork.Enabled) JointWork.Tick();
         if (Recovery.Enabled) Recovery.Tick();
@@ -85,6 +89,7 @@ public sealed class Mod : MelonMod
     }
     public override void OnGUI()
     {
+        GroupExtras.Draw();
         if (Radio.Enabled) Radio.Draw();
         if (Study.Enabled) Study.Draw();
         if (Exchange.Enabled) Exchange.Draw();
@@ -154,7 +159,7 @@ internal static class Lan
     }
 
     private static bool NoMapping() => false;
-    private static void LimitHost(object __instance) => limit.SetValue(__instance, 2);
+    private static void LimitHost(object __instance) => limit.SetValue(__instance, 4);
 
     // The existing pause menu copies this address only when the player asks.
     private static void Advertise(int __0, bool __result)

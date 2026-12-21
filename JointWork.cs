@@ -90,7 +90,7 @@ internal static class JointWork {
         return player!=null && player.GetControlMode()==PlayerControlMode.Normal;
     }
     static bool Press(int action,IntPtr owner) {
-        if(!Enabled || !Link.Active()) return true;
+        if(!Enabled || !Link.Active() || (Link.Group() && !Busy)) return true;
         try {
             long now=Environment.TickCount64;
             if(phase==Phase.Worker) return action==kind && panel!=owner && now-start<150;
